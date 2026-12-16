@@ -11,6 +11,35 @@
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <link rel="canonical" href="https://asimcreative.github.io/csv-json-converter/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CSV JSON Converter">
+  <meta property="og:title" content="CSV to JSON Converter (and JSON to CSV), free, private and offline">
+  <meta property="og:description" content="Convert CSV and JSON in your browser with an RFC 4180 parser, delimiter detection, type inference and nested JSON support. Nothing is uploaded.">
+  <meta property="og:url" content="https://asimcreative.github.io/csv-json-converter/">
+  <meta property="og:image" content="https://asimcreative.github.io/csv-json-converter/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CSV to JSON and JSON to CSV converter that runs in your browser">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CSV to JSON Converter (and JSON to CSV)">
+  <meta name="twitter:description" content="RFC 4180 parser, delimiter detection, type inference and nested JSON. Runs entirely in your browser.">
+  <meta name="twitter:image" content="https://asimcreative.github.io/csv-json-converter/assets/og-image.png">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "CSV JSON Converter",
+      "url": "https://asimcreative.github.io/csv-json-converter/",
+      "description": "Convert CSV to JSON and JSON to CSV in your browser. Nothing is uploaded.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "author": { "@type": "Person", "name": "Muhammad Asim Saleem", "url": "https://www.asimsaleem.dev" }
+    }
+  </script>
   <link rel="stylesheet" href="css/style.css">
   <script>
     // Apply the saved or system theme before first paint to avoid a flash.
@@ -199,6 +228,58 @@
         </div>
         <div class="table-wrap" id="table-wrap" tabindex="0" role="region" aria-labelledby="preview-title">
           <p class="table-empty" id="table-empty">Paste some data above to see it here.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap howto" id="how-to-use" aria-labelledby="howto-title">
+      <div class="panel">
+        <div class="panel-title">
+          <div>
+            <h2 id="howto-title">How to use the CSV to JSON converter</h2>
+            <p class="panel-sub">Three steps, no sign-up. Your data stays on your device the whole time.</p>
+          </div>
+        </div>
+        <div class="howto-grid">
+          <div>
+            <h3>Convert in three steps</h3>
+            <ol class="steps">
+              <li><strong>Pick a direction.</strong> Choose CSV &#8594; JSON or JSON &#8594; CSV at the top of the converter. Opening a <code>.json</code> or <code>.csv</code> file picks it for you.</li>
+              <li><strong>Add your data.</strong> Paste it, press <em>Open file</em>, or drop a file on the input box. Excel exports in UTF-8, UTF-16 and Windows-1252 are read correctly.</li>
+              <li><strong>Check and save.</strong> Look over the table preview and any problems listed, then press <em>Copy</em> or <em>Download</em>. <em>Use as input</em> sends the result the other way.</li>
+            </ol>
+
+            <h3 class="howto-sub">Options explained</h3>
+            <ol class="steps">
+              <li><strong>Delimiter.</strong> Auto-detect picks comma, semicolon, tab or pipe by checking which one splits the rows evenly, ignoring delimiters inside quotes.</li>
+              <li><strong>Detect numbers, booleans and null.</strong> Turns <code>42</code> into a number and <code>true</code> into a boolean, but keeps <code>03001234567</code>, <code>+92...</code> and very long IDs as text so nothing is mangled.</li>
+              <li><strong>Nest dot-key columns.</strong> Columns such as <code>address.city</code> and <code>tags.0</code> become nested objects and arrays. In the other direction, <em>Flatten nested objects</em> does the reverse.</li>
+            </ol>
+          </div>
+
+          <div class="faq">
+            <h3>Questions</h3>
+            <details>
+              <summary>Is my data uploaded anywhere?</summary>
+              <p>No. The page is static files and the conversion runs in JavaScript in this tab. There are no servers, no analytics and no tracking. Once loaded, it even works with your connection turned off.</p>
+            </details>
+            <details>
+              <summary>Which CSV rules does the parser follow?</summary>
+              <p>RFC 4180: fields with commas, quotes or line breaks are wrapped in double quotes, and a quote inside a field is written as two quotes (<code>""</code>). CRLF, LF and CR line endings and a leading byte order mark are all accepted. Broken input, such as a quote that is never closed, is reported with its line number instead of failing silently.</p>
+            </details>
+            <details>
+              <summary>What JSON can I convert to CSV?</summary>
+              <p>An array of objects works best and becomes one row per object, with a column for every key found. A single object, an array of arrays, an array of plain values and newline-delimited JSON (one object per line) are accepted too.</p>
+            </details>
+            <details>
+              <summary>Why do some rows have empty cells?</summary>
+              <p>CSV needs the same columns on every row, so a key that only some objects have leaves an empty cell elsewhere. When converting back, turn on <em>Empty cells as null</em> if you prefer <code>null</code> to empty strings.</p>
+            </details>
+            <details>
+              <summary>Will Excel open the CSV correctly?</summary>
+              <p>Tick <em>Add BOM for Excel</em> before downloading. The byte order mark tells Excel the file is UTF-8, so Urdu, Arabic and accented text show up correctly. Use the semicolon delimiter if your Excel uses a comma as the decimal separator.</p>
+            </details>
+          </div>
         </div>
       </div>
     </section>
