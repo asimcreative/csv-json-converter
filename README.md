@@ -1,0 +1,96 @@
+# CSV ⇄ JSON Converter
+
+Convert CSV to JSON and JSON to CSV right in your browser, with a hand-written RFC 4180 parser that gets quotes, line breaks inside cells, semicolon files and leading-zero phone numbers right. Nothing is uploaded.
+
+**Live demo: [asimcreative.github.io/csv-json-converter](https://asimcreative.github.io/csv-json-converter/)**
+
+![MIT License](https://img.shields.io/badge/license-MIT-00a67d) ![No dependencies](https://img.shields.io/badge/dependencies-0-00a67d) ![Works offline](https://img.shields.io/badge/works-offline-00a67d)
+
+![Screenshot of the converter with a CSV file on the left, JSON on the right and a table preview below](assets/og-image.png)
+
+## Why another converter?
+
+Most online converters either upload your file to a server or split lines on commas and break the moment a cell contains `"Khan, Imran"` or a line break. This one runs entirely in your browser and follows the CSV spec, so customer lists, order exports and spreadsheets come out the way they went in.
+
+## Features
+
+- **RFC 4180 parser, written from scratch and tested**: quoted fields, doubled quotes (`""`), delimiters and line breaks inside cells, CRLF / LF / CR line endings, UTF-8 byte order mark. Broken input (an unclosed quote, text after a closing quote) is reported with its line number instead of failing silently.
+- **Delimiter auto-detect** for comma, semicolon, tab and pipe, ignoring delimiters inside quotes. You can also pick one by hand.
+- **Header toggle**: turn the first row into object keys, or get arrays of arrays. Blank and repeated column names are renamed so no column is lost.
+- **Type inference (optional)**: `42` becomes a number, `true` / `FALSE` a boolean, `null` becomes `null`. Leading-zero values such as `03001234567` or `00501`, numbers with a `+` sign and IDs too long for a JavaScript number stay strings, so phone numbers, postcodes and account numbers are never mangled. Empty cells can become `null` too.
+- **Nested JSON**: flatten objects and arrays to dot keys (`address.city`, `tags.0`) for CSV, and unflatten dot-key columns back into nested objects and arrays.
+- **Flexible JSON input**: arrays of objects, a single object, arrays of arrays, arrays of plain values and newline-delimited JSON (NDJSON / JSON Lines).
+- **Table preview** with a sticky header and row numbers (first 500 rows shown, every row converted).
+- **Files**: open or drop `.csv`, `.tsv`, `.txt`, `.json` and `.ndjson` files. UTF-8, UTF-16 (Excel "Unicode Text") and Windows-1252 are decoded. Download the result with a matching file name, or copy it.
+- **CSV output options**: delimiter, header row, CRLF or LF line endings, and a byte order mark so Excel opens UTF-8 correctly.
+- **Private and offline**: plain HTML, CSS and JavaScript modules. No build step, no CDNs, no analytics, no cookies. Nothing leaves your browser.
+- **Accessible**: keyboard friendly, screen reader announcements for results, visible focus, reduced-motion support, dark and light themes, works down to 360 px wide.
+
+## Run locally
+
+The page uses JavaScript modules, which browsers do not load from `file://`, so serve the folder with any static server:
+
+```bash
+git clone https://github.com/asimcreative/csv-json-converter.git
+cd csv-json-converter
+npx serve .
+```
+
+Then open the address it prints. `python -m http.server` works just as well.
+
+### Tests
+
+The parsing and conversion logic lives in plain modules under `js/lib/` with no DOM access, and is covered by unit tests using Node's built-in test runner (Node 20 or newer, no packages to install):
+
+```bash
+npm test
+```
+
+## Project structure
+
+```
+csv-json-converter/
+├── index.html            Page markup, SEO tags and how-to guide
+├── css/style.css         All styles, dark and light themes
+├── assets/               Favicon and social preview image
+├── js/
+│   ├── main.js           Wires the page together
+│   ├── lib/              Pure logic, tested in Node
+│   │   ├── csv-parse.js  RFC 4180 parser
+│   │   ├── csv-write.js  CSV writer with minimal quoting
+│   │   ├── delimiter.js  Delimiter auto-detection
+│   │   ├── infer.js      Number, boolean and null inference
+│   │   ├── flatten.js    Dot-key flatten and unflatten
+│   │   ├── convert.js    CSV to JSON and JSON to CSV pipelines
+│   │   └── files.js      Text decoding and file naming
+│   └── ui/               Browser-only helpers (theme, table, files, DOM)
+└── tests/                node:test unit tests
+```
+
+## Using the parser in your own code
+
+The modules in `js/lib/` have no dependencies and work in browsers and Node:
+
+```js
+import { csvToJson, jsonToCsv } from './js/lib/convert.js';
+
+const { data, delimiter, errors } = csvToJson('name;phone\nAyesha;03001234567', { inferTypes: true });
+// data: [{ name: 'Ayesha', phone: '03001234567' }], delimiter: ';'
+
+const { csv } = jsonToCsv('[{"user":{"name":"Ali"},"tags":["a","b"]}]');
+// csv: 'user.name,tags.0,tags.1\r\nAli,a,b\r\n'
+```
+
+## Known limits
+
+- Very large files (tens of megabytes) work but the text boxes get slow, because the browser has to lay out all that text.
+- A CSV cell cannot tell an empty string from a missing value. With type inference on, choose *Empty cells as null* if that matters.
+- Column names that already contain a dot are split into nested objects when *Nest dot-key columns* is on.
+
+## Contributing
+
+Issues and pull requests are welcome. Please keep it dependency-free and build-free, put new logic in `js/lib/` with tests next to the existing ones in `tests/`, and run `npm test` before opening a pull request.
+
+## License
+
+[MIT](LICENSE) © 2026 [Muhammad Asim Saleem](https://www.asimsaleem.dev)
