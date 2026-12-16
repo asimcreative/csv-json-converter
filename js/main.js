@@ -193,6 +193,9 @@ function convert() {
 }
 
 const scheduleConvert = debounce(convert, 180);
+// Big inputs wait for a longer pause in typing before converting again.
+const scheduleSlowConvert = debounce(convert, 700);
+const LARGE_INPUT = 500_000;
 
 /**
  * @param {Mode} mode
@@ -236,7 +239,8 @@ async function openFile(file) {
 
 input.addEventListener('input', () => {
   if (state.fileName !== '' && input.value === '') forgetFile();
-  scheduleConvert();
+  if (input.value.length > LARGE_INPUT) scheduleSlowConvert();
+  else scheduleConvert();
 });
 
 fileInput.addEventListener('change', () => {

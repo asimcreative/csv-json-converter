@@ -36,6 +36,9 @@
  */
 
 const QUOTE = '"';
+const Q = 34;
+const LF = 10;
+const CR = 13;
 
 /**
  * @param {string} text
@@ -107,11 +110,15 @@ export function parseCsv(input, options = {}) {
     rowHadQuote = false;
   };
 
+  // Character codes are compared instead of one-character strings: it is
+  // noticeably faster on multi-megabyte files.
+  const D = delimiter.charCodeAt(0);
+
   while (i < length) {
-    const ch = text[i];
+    const ch = text.charCodeAt(i);
     const atFieldStart = field === '' && !fieldWasQuoted;
 
-    if (ch === QUOTE && atFieldStart) {
+    if (ch === Q && atFieldStart) {
       // Quoted field: read up to the closing quote, unescaping "" pairs.
       fieldWasQuoted = true;
       rowHadQuote = true;
@@ -131,7 +138,7 @@ export function parseCsv(input, options = {}) {
         field += text.slice(i, next);
         line += countLineBreaks(text, i, next);
 
-        if (text[next + 1] === QUOTE) {
+        if (text.charCodeAt(next + 1) === Q) {
           field += QUOTE;
           i = next + 2;
           continue;
@@ -147,8 +154,8 @@ export function parseCsv(input, options = {}) {
         continue;
       }
 
-      const after = text[i];
-      if (i < length && after !== delimiter && after !== '\n' && after !== '\r') {
+      const after = text.charCodeAt(i);
+      if (i < length && after !== D && after !== LF && after !== CR) {
         errors.push({
           row: rows.length + 1,
           line,
@@ -159,15 +166,15 @@ export function parseCsv(input, options = {}) {
       continue;
     }
 
-    if (ch === delimiter) {
+    if (ch === D) {
       endField();
       i++;
       continue;
     }
 
-    if (ch === '\n' || ch === '\r') {
+    if (ch === LF || ch === CR) {
       endRow();
-      i += ch === '\r' && text[i + 1] === '\n' ? 2 : 1;
+      i += ch === CR && text.charCodeAt(i + 1) === LF ? 2 : 1;
       line++;
       continue;
     }
@@ -176,8 +183,8 @@ export function parseCsv(input, options = {}) {
     // A quote in the middle of an unquoted field is kept as a literal.
     let end = i + 1;
     while (end < length) {
-      const c = text[end];
-      if (c === delimiter || c === '\n' || c === '\r') break;
+      const c = text.charCodeAt(end);
+      if (c === D || c === LF || c === CR) break;
       end++;
     }
     field += text.slice(i, end);
