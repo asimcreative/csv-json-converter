@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSV to JSON Converter (and JSON to CSV), free, private and offline</title>
+  <meta name="description" content="Convert CSV to JSON and JSON to CSV in your browser. Handles quotes and line breaks in fields, detects comma, semicolon, tab and pipe delimiters, infers types, flattens nested JSON and previews the table. Nothing is uploaded.">
+  <meta name="author" content="Muhammad Asim Saleem">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#030807" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://asimcreative.github.io/csv-json-converter/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Apply the saved or system theme before first paint to avoid a flash.
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('cjc-theme'); } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11.5" height="11.5" rx="2.5"/><path d="M5.5 15H5a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 5 3.5h8.5A1.5 1.5 0 0 1 15 5v.5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6.5 9.5 17 4 11.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19L12 3.5Z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5h.01"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 13.4A8.5 8.5 0 1 1 10.6 3.5a6.6 6.6 0 0 0 9.9 9.9Z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15.5V4M7 8.5l5-5 5 5M5 20h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11.5M7 10.5l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M3 3l18 18M8.5 16.4a5 5 0 0 1 7 0M5 12.9a10 10 0 0 1 5.2-2.7M19 12.9a10 10 0 0 0-2.4-1.7M2 9.4a15 15 0 0 1 4.3-2.8M22 9.4A15 15 0 0 0 11 5.6M12 20h.01"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M3 9.5h18M3 14.5h18M9 9.5v10"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#converter">Skip to the converter</a>
+
+  <noscript>
+    <div class="noscript-banner">This tool needs JavaScript. Everything runs locally in your browser; nothing is sent anywhere.</div>
+  </noscript>
+
+  <div class="file-banner" id="file-banner" hidden>
+    This page uses JavaScript modules, which browsers do not load from <code>file://</code>.
+    Run <code>npx serve .</code> in this folder and open the address it prints.
+  </div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="CSV JSON Converter, home">
+        <span class="brand-mark" aria-hidden="true"><svg class="icon"><use href="#i-logo"/></svg></span>
+        <span class="brand-name">CSV &#8644; JSON <span>by Asim Saleem</span></span>
+      </a>
+      <div class="header-actions">
+        <a class="icon-btn" href="https://github.com/asimcreative/csv-json-converter" aria-label="Source code on GitHub">
+          <svg class="icon" aria-hidden="true"><use href="#i-code"/></svg>
+        </a>
+        <button class="icon-btn theme-toggle" type="button" id="theme-toggle" aria-label="Switch to light theme">
+          <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+          <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <p class="eyebrow"><span class="dot" aria-hidden="true"></span> CSV &#8644; JSON Converter</p>
+      <h1 id="hero-title">Convert CSV and JSON <span class="accent">without uploading a byte</span></h1>
+      <p class="lede">
+        Paste or drop a file to turn CSV into JSON or JSON into CSV. Quoted fields, line breaks inside cells,
+        semicolon and tab files, nested objects and phone numbers with leading zeros are all handled correctly.
+      </p>
+      <ul class="chips" aria-label="Highlights">
+        <li><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> Nothing leaves your browser</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-wifi-off"/></svg> Works offline</li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> RFC 4180 parser</li>
+      </ul>
+    </section>
+
+    <section class="wrap" id="converter" aria-labelledby="converter-title" tabindex="-1">
+      <div class="panel converter">
+        <div class="panel-title">
+          <h2 id="converter-title">Converter</h2>
+          <fieldset class="segmented" aria-label="Conversion direction">
+            <legend class="sr-only">Conversion direction</legend>
+            <label><input type="radio" name="mode" value="csv2json" checked><span>CSV &#8594; JSON</span></label>
+            <label><input type="radio" name="mode" value="json2csv"><span>JSON &#8594; CSV</span></label>
+          </fieldset>
+        </div>
+
+        <form class="options" id="options" autocomplete="off" aria-label="Conversion options">
+          <div class="option-group" data-mode="csv2json">
+            <div class="option">
+              <label for="o-in-delimiter">Delimiter</label>
+              <select class="select select-sm" id="o-in-delimiter" name="inDelimiter">
+                <option value="auto">Auto-detect</option>
+                <option value=",">Comma ( , )</option>
+                <option value=";">Semicolon ( ; )</option>
+                <option value="tab">Tab</option>
+                <option value="|">Pipe ( | )</option>
+              </select>
+            </div>
+            <div class="option">
+              <label for="o-indent">JSON indent</label>
+              <select class="select select-sm" id="o-indent" name="indent">
+                <option value="2">2 spaces</option>
+                <option value="4">4 spaces</option>
+                <option value="tab">Tab</option>
+                <option value="0">Minified</option>
+              </select>
+            </div>
+            <label class="check"><input type="checkbox" name="header" checked> First row is the header</label>
+            <label class="check"><input type="checkbox" name="inferTypes"> Detect numbers, booleans and null</label>
+            <label class="check"><input type="checkbox" name="emptyAsNull" disabled> Empty cells as null</label>
+            <label class="check"><input type="checkbox" name="unflatten"> Nest dot-key columns</label>
+          </div>
+
+          <div class="option-group" data-mode="json2csv" hidden>
+            <div class="option">
+              <label for="o-out-delimiter">Delimiter</label>
+              <select class="select select-sm" id="o-out-delimiter" name="outDelimiter">
+                <option value=",">Comma ( , )</option>
+                <option value=";">Semicolon ( ; )</option>
+                <option value="tab">Tab</option>
+                <option value="|">Pipe ( | )</option>
+              </select>
+            </div>
+            <div class="option">
+              <label for="o-newline">Line endings</label>
+              <select class="select select-sm" id="o-newline" name="newline">
+                <option value="crlf">CRLF (Windows, RFC 4180)</option>
+                <option value="lf">LF (macOS, Linux)</option>
+              </select>
+            </div>
+            <label class="check"><input type="checkbox" name="writeHeader" checked> Write a header row</label>
+            <label class="check"><input type="checkbox" name="flatten" checked> Flatten nested objects to dot keys</label>
+            <label class="check"><input type="checkbox" name="bom"> Add BOM for Excel</label>
+          </div>
+        </form>
+
+        <div class="panes">
+          <div class="pane pane-input" id="drop-zone">
+            <div class="pane-head">
+              <label class="pane-label" for="input" id="input-label">CSV input</label>
+              <div class="row">
+                <label class="btn btn-ghost btn-sm file-btn">
+                  <svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>
+                  <span>Open file</span>
+                  <input type="file" id="file-input" class="sr-only" accept=".csv,.tsv,.txt,.json,.ndjson,.jsonl,text/csv,application/json,text/plain">
+                </label>
+                <button class="btn btn-ghost btn-sm" type="button" id="sample"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Sample</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="clear"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Clear</button>
+              </div>
+            </div>
+            <textarea class="textarea code-area" id="input" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-describedby="input-meta drop-hint" placeholder="Paste CSV here, or drop a .csv file"></textarea>
+            <p class="pane-meta"><span id="input-meta">Empty</span><span class="drop-hint" id="drop-hint">You can also drop a file here.</span></p>
+            <div class="drop-overlay" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg>Drop to open</div>
+          </div>
+
+          <div class="pane pane-output">
+            <div class="pane-head">
+              <label class="pane-label" for="output" id="output-label">JSON output</label>
+              <div class="row">
+                <button class="btn btn-primary btn-sm" type="button" id="copy" disabled><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="download" disabled><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download</button>
+                <button class="btn btn-ghost btn-sm" type="button" id="swap" disabled title="Use this output as the input of the opposite conversion"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg>Use as input</button>
+              </div>
+            </div>
+            <textarea class="textarea code-area" id="output" readonly spellcheck="false" wrap="off" aria-describedby="output-meta"></textarea>
+            <p class="pane-meta"><span id="output-meta">Nothing to show yet</span></p>
+          </div>
+        </div>
+
+        <div class="status" id="status" role="status" aria-live="polite" aria-atomic="true"></div>
+        <ul class="issues" id="issues" aria-label="Problems found"></ul>
+      </div>
+    </section>
+
+    <section class="wrap preview-section" aria-labelledby="preview-title">
+      <div class="panel">
+        <div class="panel-title">
+          <div>
+            <h2 id="preview-title">Table preview</h2>
+            <p class="panel-sub" id="preview-sub">Your data as rows and columns, so you can check it before you download.</p>
+          </div>
+        </div>
+        <div class="table-wrap" id="table-wrap" tabindex="0" role="region" aria-labelledby="preview-title">
+          <p class="table-empty" id="table-empty">Paste some data above to see it here.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <p class="privacy">
+        <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+        <span>Everything runs in your browser. Your files are never uploaded, nothing is stored on a server and there is no tracking.</span>
+      </p>
+      <p>
+        Built by <a href="https://www.asimsaleem.dev">Muhammad Asim Saleem</a>
+        &middot; <a href="https://github.com/asimcreative/csv-json-converter">Source on GitHub</a>
+      </p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    if (location.protocol === 'file:') {
+      document.getElementById('file-banner').hidden = false;
+    }
+  </script>
+</body>
+</html>
