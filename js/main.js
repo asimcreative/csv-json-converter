@@ -1,4 +1,4 @@
-import { csvToJson, formatJson } from './lib/convert.js';
+import { csvToJson, formatJson, jsonToCsv } from './lib/convert.js';
 import { delimiterName } from './lib/delimiter.js';
 import { debounce, el, icon } from './ui/dom.js';
 import { renderTable } from './ui/table.js';
@@ -17,6 +17,10 @@ const inputMeta = $('input-meta');
 const outputMeta = $('output-meta');
 const tableWrap = $('table-wrap');
 const previewSub = $('preview-sub');
+const swapButton = /** @type {HTMLButtonElement} */ ($('swap'));
+const modeRadios = /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll('input[name="mode"]'));
+
+/** @typedef {'csv2json' | 'json2csv'} Mode */
 
 const SAMPLE_CSV = [
   'id,name,phone,city,joined,active,address.street,address.zip',
@@ -27,31 +31,48 @@ const SAMPLE_CSV = [
   '4,Usman Raza,,Peshawar,2022-08-09,null,,25000',
 ].join('\r\n');
 
-/**
- * @typedef {object} Options
- * @property {string} inDelimiter
- * @property {number | string} indent
- * @property {boolean} header
- * @property {boolean} inferTypes
- * @property {boolean} emptyAsNull
- * @property {boolean} unflatten
- */
+const SAMPLE_JSON = JSON.stringify(
+  [
+    { id: 1, product: 'Green tea, 100 bags', price: 450, inStock: true, tags: ['tea', 'organic'], supplier: { name: 'Hill Gardens', city: 'Mansehra' } },
+    { id: 2, product: '12" cast iron pan', price: 3200.5, inStock: false, tags: ['kitchen'], supplier: { name: 'Steel & Co', city: 'Gujranwala' } },
+    { id: 3, product: 'Notebook\nA5, dotted', price: 280, inStock: true, tags: [], supplier: null },
+  ],
+  null,
+  2,
+);
 
-/** @returns {Options} */
+const LABELS = {
+  csv2json: { input: 'CSV input', output: 'JSON output', placeholder: 'Paste CSV here, or drop a .csv file' },
+  json2csv: { input: 'JSON input', output: 'CSV output', placeholder: 'Paste JSON here (an array of objects works best), or drop a .json file' },
+};
+
+/** @type {{ mode: Mode, drafts: Record<Mode, string> }} */
+const state = {
+  mode: 'csv2json',
+  drafts: { csv2json: '', json2csv: '' },
+};
+
+/** @param {string} value */
+const delimiterValue = (value) => (value === 'tab' ? '\t' : value);
+
 function readOptions() {
   const data = new FormData(form);
   const checked = (/** @type {string} */ name) =>
     /** @type {HTMLInputElement} */ (form.elements.namedItem(name)).checked;
   const indent = String(data.get('indent'));
-  const delimiter = String(data.get('inDelimiter'));
 
   return {
-    inDelimiter: delimiter === 'tab' ? '\t' : delimiter,
+    inDelimiter: delimiterValue(String(data.get('inDelimiter'))),
+    outDelimiter: delimiterValue(String(data.get('outDelimiter'))),
     indent: indent === 'tab' ? '\t' : Number(indent),
+    newline: /** @type {'\r\n' | '\n'} */ (data.get('newline') === 'lf' ? '\n' : '\r\n'),
     header: checked('header'),
     inferTypes: checked('inferTypes'),
     emptyAsNull: checked('emptyAsNull'),
     unflatten: checked('unflatten'),
+    writeHeader: checked('writeHeader'),
+    flatten: checked('flatten'),
+    bom: checked('bom'),
   };
 }
 
@@ -68,6 +89,9 @@ function describe(text) {
   const lines = text.split(/\r\n|\n|\r/).length;
   return `${lines.toLocaleString()} line${lines === 1 ? '' : 's'} · ${size(new Blob([text]).size)}`;
 }
+
+/** @param {number} n @param {string} word */
+const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
 
 /**
  * @param {string} message
@@ -100,21 +124,10 @@ function setIssues(errors, warnings) {
 function setOutput(text) {
   output.value = text;
   outputMeta.textContent = text === '' ? 'Nothing to show yet' : describe(text);
+  swapButton.disabled = text === '';
 }
 
-function convert() {
-  const text = input.value;
-  const options = readOptions();
-  inputMeta.textContent = text === '' ? 'Empty' : describe(text);
-
-  if (text.trim() === '') {
-    setOutput('');
-    setStatus('');
-    setIssues([], []);
-    renderTable(tableWrap, previewSub, [], []);
-    return;
-  }
-
+function convertCsv(/** @type {string} */ text, /** @type {ReturnType<typeof readOptions>} */ options) {
   const result = csvToJson(text, {
     delimiter: options.inDelimiter,
     header: options.header,
@@ -125,11 +138,9 @@ function convert() {
 
   setOutput(formatJson(result.data, options.indent));
 
-  const rows = result.data.length;
-  const columns = result.headers.length;
   const how = options.inDelimiter === 'auto' ? 'detected' : 'chosen';
   setStatus(
-    `Converted ${rows.toLocaleString()} row${rows === 1 ? '' : 's'} and ${columns} column${columns === 1 ? '' : 's'}. ` +
+    `Converted ${plural(result.data.length, 'row')} and ${plural(result.headers.length, 'column')}. ` +
       `Delimiter: ${delimiterName(result.delimiter)} (${how}).`,
     result.errors.length > 0 ? 'bad' : 'ok',
   );
@@ -137,7 +148,69 @@ function convert() {
   renderTable(tableWrap, previewSub, result.headers, result.rows);
 }
 
+function convertJson(/** @type {string} */ text, /** @type {ReturnType<typeof readOptions>} */ options) {
+  try {
+    const result = jsonToCsv(text, {
+      delimiter: options.outDelimiter,
+      header: options.writeHeader,
+      flatten: options.flatten,
+      newline: options.newline,
+    });
+
+    // The BOM is added to the downloaded file only, so it never shows up as
+    // an invisible character when the output is copied.
+    setOutput(result.csv);
+    setStatus(`Converted ${plural(result.rows.length, 'row')} and ${plural(result.headers.length, 'column')}.`);
+    setIssues([], result.warnings);
+    renderTable(tableWrap, previewSub, result.headers, result.rows);
+  } catch (error) {
+    setOutput('');
+    setStatus(`This is not valid JSON: ${/** @type {Error} */ (error).message}`, 'bad');
+    setIssues([], []);
+    renderTable(tableWrap, previewSub, [], []);
+  }
+}
+
+function convert() {
+  const text = input.value;
+  state.drafts[state.mode] = text;
+  inputMeta.textContent = text === '' ? 'Empty' : describe(text);
+
+  if (text.trim() === '') {
+    setOutput('');
+    setStatus('');
+    setIssues([], []);
+    renderTable(tableWrap, previewSub, [], []);
+    return;
+  }
+
+  const options = readOptions();
+  if (state.mode === 'csv2json') convertCsv(text, options);
+  else convertJson(text, options);
+}
+
 const scheduleConvert = debounce(convert, 180);
+
+/**
+ * @param {Mode} mode
+ * @param {string} [text] New input; defaults to the draft kept for that mode.
+ */
+function setMode(mode, text) {
+  state.mode = mode;
+  modeRadios.forEach((radio) => {
+    radio.checked = radio.value === mode;
+  });
+  form.querySelectorAll('.option-group').forEach((group) => {
+    /** @type {HTMLElement} */ (group).hidden = /** @type {HTMLElement} */ (group).dataset.mode !== mode;
+  });
+
+  const labels = LABELS[mode];
+  $('input-label').textContent = labels.input;
+  $('output-label').textContent = labels.output;
+  input.placeholder = labels.placeholder;
+  input.value = text ?? state.drafts[mode];
+  scheduleConvert.flush();
+}
 
 input.addEventListener('input', () => scheduleConvert());
 
@@ -151,8 +224,20 @@ form.addEventListener('change', () => {
 
 form.addEventListener('submit', (event) => event.preventDefault());
 
+modeRadios.forEach((radio) => {
+  radio.addEventListener('change', () => {
+    if (radio.checked) setMode(/** @type {Mode} */ (radio.value));
+  });
+});
+
+swapButton.addEventListener('click', () => {
+  const next = state.mode === 'csv2json' ? 'json2csv' : 'csv2json';
+  setMode(next, output.value);
+  input.focus();
+});
+
 $('sample').addEventListener('click', () => {
-  input.value = SAMPLE_CSV;
+  input.value = state.mode === 'csv2json' ? SAMPLE_CSV : SAMPLE_JSON;
   scheduleConvert.flush();
 });
 
