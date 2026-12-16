@@ -16,7 +16,41 @@
  * @property {boolean} [quoteAll] Quote every field. Default false.
  * @property {boolean} [bom] Start with a UTF-8 byte order mark, which helps
  *   Excel open UTF-8 files correctly. Default false.
+ * @property {boolean} [formulaGuard] Protect against spreadsheet formulas:
+ *   see guardFormula. Default true.
  */
+
+/** First characters that make Excel, LibreOffice or Google Sheets read a cell as a formula. */
+const FORMULA_START = /^[=+\-@\t\r]/;
+
+/** A plain decimal number such as -5, +3.5 or 1e3, which a spreadsheet reads as a number, never as a formula. */
+const PLAIN_NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+
+/**
+ * True when a value would be read as a formula by a spreadsheet and so
+ * needs guarding. Only strings are checked: a JSON number such as -5 is
+ * real data and is written as it is. A string that is just a plain number
+ * ("-5", "+923001234567") is left alone too, because it cannot run
+ * anything. Every other string starting with =, +, -, @, a tab or a
+ * carriage return needs a guard.
+ *
+ * @param {unknown} value
+ */
+export function needsFormulaGuard(value) {
+  return typeof value === 'string' && FORMULA_START.test(value) && !PLAIN_NUMBER.test(value);
+}
+
+/**
+ * Guards against spreadsheet formula injection (also called CSV injection)
+ * by putting a single quote in front of a string that needsFormulaGuard.
+ * Spreadsheets then read the cell as text instead of running it. The quote
+ * is part of the cell, so other programs reading the file will see it.
+ *
+ * @param {unknown} value
+ */
+export function guardFormula(value) {
+  return needsFormulaGuard(value) ? `'${value}` : value;
+}
 
 /**
  * Turns any value into the text of one CSV cell.
@@ -57,12 +91,13 @@ export function stringifyCsv(rows, options = {}) {
   const delimiter = options.delimiter ?? ',';
   const newline = options.newline ?? '\r\n';
   const quoteAll = options.quoteAll ?? false;
+  const guard = options.formulaGuard ?? true;
 
   const body = rows
     .map((row) => {
       // A record that is one empty field would read back as a blank line.
       if (row.length === 1 && cellText(row[0]) === '') return '""';
-      return row.map((value) => escapeField(value, delimiter, quoteAll)).join(delimiter);
+      return row.map((value) => escapeField(guard ? guardFormula(value) : value, delimiter, quoteAll)).join(delimiter);
     })
     .join(newline);
 

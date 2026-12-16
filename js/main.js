@@ -94,6 +94,7 @@ function readOptions() {
     writeHeader: checked('writeHeader'),
     flatten: checked('flatten'),
     bom: checked('bom'),
+    formulaGuard: checked('formulaGuard'),
   };
 }
 
@@ -172,6 +173,7 @@ function convertJson(/** @type {string} */ text, /** @type {ReturnType<typeof re
       header: options.writeHeader,
       flatten: options.flatten,
       newline: options.newline,
+      formulaGuard: options.formulaGuard,
     });
 
     // The BOM is added to the downloaded file only, so it never shows up as
