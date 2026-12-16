@@ -1,6 +1,7 @@
 import { csvToJson, formatJson } from './lib/convert.js';
 import { delimiterName } from './lib/delimiter.js';
 import { debounce, el, icon } from './ui/dom.js';
+import { renderTable } from './ui/table.js';
 import { initTheme } from './ui/theme.js';
 
 initTheme(/** @type {HTMLButtonElement | null} */ (document.getElementById('theme-toggle')));
@@ -14,6 +15,8 @@ const status = $('status');
 const issues = $('issues');
 const inputMeta = $('input-meta');
 const outputMeta = $('output-meta');
+const tableWrap = $('table-wrap');
+const previewSub = $('preview-sub');
 
 const SAMPLE_CSV = [
   'id,name,phone,city,joined,active,address.street,address.zip',
@@ -108,6 +111,7 @@ function convert() {
     setOutput('');
     setStatus('');
     setIssues([], []);
+    renderTable(tableWrap, previewSub, [], []);
     return;
   }
 
@@ -130,6 +134,7 @@ function convert() {
     result.errors.length > 0 ? 'bad' : 'ok',
   );
   setIssues(result.errors, result.warnings);
+  renderTable(tableWrap, previewSub, result.headers, result.rows);
 }
 
 const scheduleConvert = debounce(convert, 180);
