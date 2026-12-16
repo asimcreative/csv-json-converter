@@ -1,6 +1,8 @@
 import { csvToJson, formatJson, jsonToCsv } from './lib/convert.js';
 import { delimiterName } from './lib/delimiter.js';
-import { debounce, el, icon } from './ui/dom.js';
+import { formatBytes, modeForFile, outputFileName } from './lib/files.js';
+import { copyText, debounce, el, icon, showToast } from './ui/dom.js';
+import { acceptDrops, downloadText, readFile } from './ui/files.js';
 import { renderTable } from './ui/table.js';
 import { initTheme } from './ui/theme.js';
 
@@ -18,6 +20,9 @@ const outputMeta = $('output-meta');
 const tableWrap = $('table-wrap');
 const previewSub = $('preview-sub');
 const swapButton = /** @type {HTMLButtonElement} */ ($('swap'));
+const copyButton = /** @type {HTMLButtonElement} */ ($('copy'));
+const downloadButton = /** @type {HTMLButtonElement} */ ($('download'));
+const fileInput = /** @type {HTMLInputElement} */ ($('file-input'));
 const modeRadios = /** @type {NodeListOf<HTMLInputElement>} */ (document.querySelectorAll('input[name="mode"]'));
 
 /** @typedef {'csv2json' | 'json2csv'} Mode */
@@ -46,10 +51,13 @@ const LABELS = {
   json2csv: { input: 'JSON input', output: 'CSV output', placeholder: 'Paste JSON here (an array of objects works best), or drop a .json file' },
 };
 
-/** @type {{ mode: Mode, drafts: Record<Mode, string> }} */
+/** @type {{ mode: Mode, drafts: Record<Mode, string>, fileName: string, fileInfo: string }} */
 const state = {
   mode: 'csv2json',
   drafts: { csv2json: '', json2csv: '' },
+  // Name and details of the opened file, cleared when the input is replaced.
+  fileName: '',
+  fileInfo: '',
 };
 
 /** @param {string} value */
@@ -76,18 +84,11 @@ function readOptions() {
   };
 }
 
-/** @param {number} bytes */
-function size(bytes) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
-}
-
 /** @param {string} text */
 function describe(text) {
   if (text === '') return '';
   const lines = text.split(/\r\n|\n|\r/).length;
-  return `${lines.toLocaleString()} line${lines === 1 ? '' : 's'} · ${size(new Blob([text]).size)}`;
+  return `${lines.toLocaleString()} line${lines === 1 ? '' : 's'} · ${formatBytes(new Blob([text]).size)}`;
 }
 
 /** @param {number} n @param {string} word */
@@ -125,6 +126,8 @@ function setOutput(text) {
   output.value = text;
   outputMeta.textContent = text === '' ? 'Nothing to show yet' : describe(text);
   swapButton.disabled = text === '';
+  copyButton.disabled = text === '';
+  downloadButton.disabled = text === '';
 }
 
 function convertCsv(/** @type {string} */ text, /** @type {ReturnType<typeof readOptions>} */ options) {
@@ -174,7 +177,7 @@ function convertJson(/** @type {string} */ text, /** @type {ReturnType<typeof re
 function convert() {
   const text = input.value;
   state.drafts[state.mode] = text;
-  inputMeta.textContent = text === '' ? 'Empty' : describe(text);
+  inputMeta.textContent = text === '' ? 'Empty' : [state.fileInfo, describe(text)].filter(Boolean).join(' · ');
 
   if (text.trim() === '') {
     setOutput('');
@@ -212,7 +215,54 @@ function setMode(mode, text) {
   scheduleConvert.flush();
 }
 
-input.addEventListener('input', () => scheduleConvert());
+/** Forgets the opened file once the input no longer comes from it. */
+function forgetFile() {
+  state.fileName = '';
+  state.fileInfo = '';
+}
+
+/** @param {File} file */
+async function openFile(file) {
+  try {
+    const { name, text, encoding, size } = await readFile(file);
+    state.fileName = name;
+    state.fileInfo = `${name} · ${encoding}`;
+    setMode(modeForFile(name, text), text);
+    showToast(`Opened ${name} (${formatBytes(size)})`);
+  } catch {
+    showToast('That file could not be read.', 'bad');
+  }
+}
+
+input.addEventListener('input', () => {
+  if (state.fileName !== '' && input.value === '') forgetFile();
+  scheduleConvert();
+});
+
+fileInput.addEventListener('change', () => {
+  const file = fileInput.files?.[0];
+  if (file) openFile(file);
+  fileInput.value = '';
+});
+
+acceptDrops($('drop-zone'), openFile);
+
+copyButton.addEventListener('click', async () => {
+  const copied = await copyText(output.value);
+  showToast(copied ? 'Copied to the clipboard' : 'Copy failed. Select the output and copy it by hand.', copied ? 'ok' : 'bad');
+});
+
+downloadButton.addEventListener('click', () => {
+  const options = readOptions();
+  let name = outputFileName(state.fileName, state.mode);
+  if (state.mode === 'csv2json') {
+    downloadText(output.value, name, 'application/json');
+  } else {
+    if (options.outDelimiter === '\t') name = name.replace(/\.csv$/, '.tsv');
+    downloadText((options.bom ? '\uFEFF' : '') + output.value, name, 'text/csv;charset=utf-8');
+  }
+  showToast(`Saved ${name}`);
+});
 
 form.addEventListener('change', () => {
   const infer = /** @type {HTMLInputElement} */ (form.elements.namedItem('inferTypes'));
@@ -226,22 +276,29 @@ form.addEventListener('submit', (event) => event.preventDefault());
 
 modeRadios.forEach((radio) => {
   radio.addEventListener('change', () => {
-    if (radio.checked) setMode(/** @type {Mode} */ (radio.value));
+    if (!radio.checked) return;
+    forgetFile();
+    setMode(/** @type {Mode} */ (radio.value));
   });
 });
 
 swapButton.addEventListener('click', () => {
   const next = state.mode === 'csv2json' ? 'json2csv' : 'csv2json';
+  // The output came from the opened file, so keep its name for the next download.
+  if (state.fileName !== '') state.fileName = outputFileName(state.fileName, state.mode);
+  state.fileInfo = '';
   setMode(next, output.value);
   input.focus();
 });
 
 $('sample').addEventListener('click', () => {
+  forgetFile();
   input.value = state.mode === 'csv2json' ? SAMPLE_CSV : SAMPLE_JSON;
   scheduleConvert.flush();
 });
 
 $('clear').addEventListener('click', () => {
+  forgetFile();
   input.value = '';
   scheduleConvert.flush();
   input.focus();
