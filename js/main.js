@@ -51,10 +51,23 @@ const LABELS = {
   json2csv: { input: 'JSON input', output: 'CSV output', placeholder: 'Paste JSON here (an array of objects works best), or drop a .json file' },
 };
 
-/** @type {{ mode: Mode, drafts: Record<Mode, string>, fileName: string, fileInfo: string }} */
+/**
+ * @type {{
+ *   mode: Mode,
+ *   drafts: Record<Mode, string>,
+ *   fileName: string,
+ *   fileInfo: string,
+ *   output: string,
+ *   raw: { text: string, shown: string } | null,
+ * }}
+ */
 const state = {
   mode: 'csv2json',
   drafts: { csv2json: '', json2csv: '' },
+  // Textareas turn every CRLF into LF. The exact text is kept here so line
+  // endings inside opened files and in the CSV output survive copy and save.
+  output: '',
+  raw: null,
   // Name and details of the opened file, cleared when the input is replaced.
   fileName: '',
   fileInfo: '',
@@ -123,6 +136,7 @@ function setIssues(errors, warnings) {
 
 /** @param {string} text */
 function setOutput(text) {
+  state.output = text;
   output.value = text;
   outputMeta.textContent = text === '' ? 'Nothing to show yet' : describe(text);
   swapButton.disabled = text === '';
@@ -174,8 +188,26 @@ function convertJson(/** @type {string} */ text, /** @type {ReturnType<typeof re
   }
 }
 
+/**
+ * Puts text in the input, remembering the exact original when the
+ * textarea would change its line endings.
+ *
+ * @param {string} text
+ */
+function setInput(text) {
+  input.value = text;
+  state.raw = input.value === text ? null : { text, shown: input.value };
+}
+
+/** The input as typed or opened, with original line endings where known. */
+function currentInput() {
+  if (state.raw && state.raw.shown === input.value) return state.raw.text;
+  state.raw = null;
+  return input.value;
+}
+
 function convert() {
-  const text = input.value;
+  const text = currentInput();
   state.drafts[state.mode] = text;
   inputMeta.textContent = text === '' ? 'Empty' : [state.fileInfo, describe(text)].filter(Boolean).join(' · ');
 
@@ -214,7 +246,7 @@ function setMode(mode, text) {
   $('input-label').textContent = labels.input;
   $('output-label').textContent = labels.output;
   input.placeholder = labels.placeholder;
-  input.value = text ?? state.drafts[mode];
+  setInput(text ?? state.drafts[mode]);
   scheduleConvert.flush();
 }
 
@@ -252,7 +284,7 @@ fileInput.addEventListener('change', () => {
 acceptDrops($('drop-zone'), openFile);
 
 copyButton.addEventListener('click', async () => {
-  const copied = await copyText(output.value);
+  const copied = await copyText(state.output);
   showToast(copied ? 'Copied to the clipboard' : 'Copy failed. Select the output and copy it by hand.', copied ? 'ok' : 'bad');
 });
 
@@ -260,10 +292,10 @@ downloadButton.addEventListener('click', () => {
   const options = readOptions();
   let name = outputFileName(state.fileName, state.mode);
   if (state.mode === 'csv2json') {
-    downloadText(output.value, name, 'application/json');
+    downloadText(state.output, name, 'application/json');
   } else {
     if (options.outDelimiter === '\t') name = name.replace(/\.csv$/, '.tsv');
-    downloadText((options.bom ? '\uFEFF' : '') + output.value, name, 'text/csv;charset=utf-8');
+    downloadText((options.bom ? '\uFEFF' : '') + state.output, name, 'text/csv;charset=utf-8');
   }
   showToast(`Saved ${name}`);
 });
@@ -291,19 +323,19 @@ swapButton.addEventListener('click', () => {
   // The output came from the opened file, so keep its name for the next download.
   if (state.fileName !== '') state.fileName = outputFileName(state.fileName, state.mode);
   state.fileInfo = '';
-  setMode(next, output.value);
+  setMode(next, state.output);
   input.focus();
 });
 
 $('sample').addEventListener('click', () => {
   forgetFile();
-  input.value = state.mode === 'csv2json' ? SAMPLE_CSV : SAMPLE_JSON;
+  setInput(state.mode === 'csv2json' ? SAMPLE_CSV : SAMPLE_JSON);
   scheduleConvert.flush();
 });
 
 $('clear').addEventListener('click', () => {
   forgetFile();
-  input.value = '';
+  setInput('');
   scheduleConvert.flush();
   input.focus();
 });
