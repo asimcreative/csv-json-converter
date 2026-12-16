@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project are documented here. The format is based on
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows
+[Semantic Versioning](https://semver.org/).
+
+## 1.0.0 - 2026-12-16
+
+First public release.
+
+### Added
+
+- RFC 4180 CSV parser: quoted fields, doubled quotes, delimiters and line breaks inside cells, CRLF / LF / CR line endings, UTF-8 byte order mark, and line-numbered reports for malformed input.
+- Delimiter auto-detection for comma, semicolon, tab and pipe.
+- CSV writer with minimal quoting, CRLF or LF line endings and an optional byte order mark for Excel.
+- CSV to JSON with a header toggle, unique column names, optional type inference (numbers, booleans, null) that keeps leading-zero values as strings, and optional unflattening of dot-key columns.
+- JSON to CSV for arrays of objects, single objects, arrays of arrays, plain values and newline-delimited JSON, with optional flattening of nested objects to dot keys.
+- Table preview with a sticky header and row numbers.
+- Open and drop files (UTF-8, UTF-16 and Windows-1252), copy the result and download it with a matching file name.
+- Dark and light themes, keyboard support, screen reader announcements and reduced-motion support.
+- How-to-use guide, FAQ and social preview tags.
+- Unit tests for all parsing and conversion logic with `node:test`.
