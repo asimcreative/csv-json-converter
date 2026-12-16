@@ -92,6 +92,17 @@ test('nested JSON is flattened to dot-key columns by default', () => {
   assert.equal(jsonToCsv(json).csv, 'id,user.name,tags.0,tags.1\r\n1,Ali,x,y\r\n');
 });
 
+test('empty parents next to flattened children are dropped', () => {
+  const json = JSON.stringify([
+    { id: 1, tags: ['a'], supplier: { name: 'X' } },
+    { id: 2, tags: [], supplier: null },
+  ]);
+  assert.equal(jsonToCsv(json).csv, 'id,tags.0,supplier.name\r\n1,a,X\r\n2,,\r\n');
+  // A parent column that holds a real value is kept.
+  const mixed = JSON.stringify([{ a: { b: 1 } }, { a: 'text' }]);
+  assert.deepEqual(jsonToCsv(mixed).headers, ['a.b', 'a']);
+});
+
 test('nested JSON can be kept as JSON text in one cell', () => {
   const json = JSON.stringify([{ id: 1, user: { name: 'Ali' } }]);
   assert.equal(jsonToCsv(json, { flatten: false }).csv, 'id,user\r\n1,"{""name"":""Ali""}"\r\n');

@@ -210,8 +210,33 @@ export function toTable(value, options = {}) {
     }
   }
 
-  const rows = records.map((record) => headers.map((key) => (Object.hasOwn(record, key) ? record[key] : '')));
-  return { headers, rows, tabular: false };
+  const columns = doFlatten ? dropEmptyParents(headers, records) : headers;
+  const rows = records.map((record) => columns.map((key) => (Object.hasOwn(record, key) ? record[key] : '')));
+  return { headers: columns, rows, tabular: false };
+}
+
+/**
+ * After flattening, a record with `tags: []` or `supplier: null` adds a
+ * "tags" or "supplier" column next to "tags.0" or "supplier.name" from the
+ * other records. When such a parent column holds nothing but empty values,
+ * it is dropped so the CSV has one clean set of columns that unflattens back.
+ *
+ * @param {string[]} headers
+ * @param {Record<string, unknown>[]} records
+ */
+function dropEmptyParents(headers, records) {
+  const isEmpty = (/** @type {unknown} */ value) =>
+    value === undefined ||
+    value === null ||
+    value === '' ||
+    (Array.isArray(value) && value.length === 0) ||
+    (isPlainObject(value) && Object.keys(value).length === 0);
+
+  return headers.filter((key) => {
+    const hasChildren = headers.some((other) => other.startsWith(key + '.'));
+    if (!hasChildren) return true;
+    return !records.every((record) => isEmpty(record[key]));
+  });
 }
 
 /**
