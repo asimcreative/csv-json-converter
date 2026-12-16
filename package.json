@@ -1,0 +1,34 @@
+{
+  "name": "csv-json-converter",
+  "version": "1.0.0",
+  "description": "Convert CSV to JSON and JSON to CSV in your browser. RFC 4180 parser, delimiter auto-detect, type inference, nested JSON flatten and unflatten, table preview. Nothing is uploaded.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "start": "npx serve ."
+  },
+  "keywords": [
+    "csv",
+    "json",
+    "csv to json",
+    "json to csv",
+    "converter",
+    "rfc 4180",
+    "csv parser",
+    "offline"
+  ],
+  "author": "Muhammad Asim Saleem (https://www.asimsaleem.dev)",
+  "license": "MIT",
+  "homepage": "https://asimcreative.github.io/csv-json-converter/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/asimcreative/csv-json-converter.git"
+  },
+  "bugs": {
+    "url": "https://github.com/asimcreative/csv-json-converter/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
