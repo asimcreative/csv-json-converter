@@ -23,6 +23,7 @@ Most online converters either upload your file to a server or split lines on com
 - **Table preview** with a sticky header and row numbers (first 500 rows shown, every row converted).
 - **Files**: open or drop `.csv`, `.tsv`, `.txt`, `.json` and `.ndjson` files. UTF-8, UTF-16 (Excel "Unicode Text") and Windows-1252 are decoded. Download the result with a matching file name, or copy it.
 - **CSV output options**: delimiter, header row, CRLF or LF line endings, and a byte order mark so Excel opens UTF-8 correctly.
+- **Protection against spreadsheet formulas (on by default)**: text cells, header names included, that start with `=`, `+`, `-`, `@`, a tab or a carriage return get a single quote (`'`) in front, so Excel, LibreOffice and Google Sheets read them as text instead of running them as formulas (CSV injection). Only text is guarded: a JSON number such as `-5` is written as `-5`, and so is a string that is just a plain number (`"-5"`, `"+923001234567"`), because a plain number cannot run anything. A string such as `"-5+5"` or `"=SUM(A1:A3)"` is guarded. The quote becomes part of the cell, so untick *Protect against spreadsheet formulas* when the CSV is for a program rather than a spreadsheet.
 - **Private and offline**: plain HTML, CSS and JavaScript modules. No build step, no CDNs, no analytics, no cookies. Nothing leaves your browser.
 - **Accessible**: keyboard friendly, screen reader announcements for results, visible focus, reduced-motion support, dark and light themes, works down to 360 px wide.
 
@@ -79,12 +80,16 @@ const { data, delimiter, errors } = csvToJson('name;phone\nAyesha;03001234567', 
 
 const { csv } = jsonToCsv('[{"user":{"name":"Ali"},"tags":["a","b"]}]');
 // csv: 'user.name,tags.0,tags.1\r\nAli,a,b\r\n'
+
+jsonToCsv('[{"f":"=1+1"}]').csv; // "f\r\n'=1+1\r\n"
+jsonToCsv('[{"f":"=1+1"}]', { formulaGuard: false }).csv; // 'f\r\n=1+1\r\n'
 ```
 
 ## Known limits
 
 - Very large files (tens of megabytes) work but the text boxes get slow, because the browser has to lay out all that text.
 - A CSV cell cannot tell an empty string from a missing value. With type inference on, choose *Empty cells as null* if that matters.
+- The formula guard is one-way: converting a guarded CSV back to JSON keeps the leading `'`.
 - Column names that already contain a dot are split into nested objects when *Nest dot-key columns* is on.
 
 ## Contributing

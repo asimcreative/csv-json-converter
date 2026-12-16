@@ -177,6 +177,7 @@
             <label class="check"><input type="checkbox" name="writeHeader" checked> Write a header row</label>
             <label class="check"><input type="checkbox" name="flatten" checked> Flatten nested objects to dot keys</label>
             <label class="check"><input type="checkbox" name="bom"> Add BOM for Excel</label>
+            <label class="check" title="Puts a ' in front of text cells that start with =, +, -, @, a tab or a carriage return, so Excel, LibreOffice and Google Sheets do not run them as formulas"><input type="checkbox" name="formulaGuard" checked> Protect against spreadsheet formulas</label>
           </div>
         </form>
 
@@ -278,6 +279,7 @@
             <details>
               <summary>Will Excel open the CSV correctly?</summary>
               <p>Tick <em>Add BOM for Excel</em> before downloading. The byte order mark tells Excel the file is UTF-8, so Urdu, Arabic and accented text show up correctly. Use the semicolon delimiter if your Excel uses a comma as the decimal separator.</p>
+              <p><em>Protect against spreadsheet formulas</em> is on by default. Text cells starting with <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, a tab or a carriage return get a <code>'</code> in front, so a spreadsheet shows them as text instead of running them as a formula. JSON numbers and text that is just a number, such as <code>-5</code>, are left alone. Untick it if the file is not going into a spreadsheet and you need the text exactly as it was.</p>
             </details>
           </div>
         </div>

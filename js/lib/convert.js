@@ -1,5 +1,5 @@
 import { parseCsv } from './csv-parse.js';
-import { cellText, stringifyCsv } from './csv-write.js';
+import { cellText, needsFormulaGuard, stringifyCsv } from './csv-write.js';
 import { detectDelimiter } from './delimiter.js';
 import { flatten, isPlainObject, unflatten } from './flatten.js';
 import { inferValue } from './infer.js';
@@ -157,6 +157,8 @@ export function parseJson(text) {
  *   When false, nested values are written as JSON text. Default true.
  * @property {'\r\n' | '\n'} [newline] Default CRLF.
  * @property {boolean} [bom] Start with a byte order mark (for Excel).
+ * @property {boolean} [formulaGuard] Put a single quote in front of text
+ *   cells that a spreadsheet would run as a formula. Default true.
  */
 
 /**
@@ -257,7 +259,17 @@ export function jsonToCsv(text, options = {}) {
 
   const { headers, rows } = toTable(value, { flatten: options.flatten, header });
   const table = header && headers.length > 0 ? [headers, ...rows] : rows;
-  const csv = stringifyCsv(table, { delimiter: options.delimiter, newline: options.newline, bom: options.bom });
+  const formulaGuard = options.formulaGuard ?? true;
+  const csv = stringifyCsv(table, { delimiter: options.delimiter, newline: options.newline, bom: options.bom, formulaGuard });
+
+  if (formulaGuard) {
+    const guarded = table.reduce((count, row) => count + row.filter(needsFormulaGuard).length, 0);
+    if (guarded > 0) {
+      warnings.push(
+        `${guarded} cell${guarded === 1 ? '' : 's'} starting with =, +, -, @, a tab or a carriage return got a leading ' so spreadsheets treat ${guarded === 1 ? 'it' : 'them'} as text, not a formula.`,
+      );
+    }
+  }
 
   return {
     csv,

@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows
 [Semantic Versioning](https://semver.org/).
 
+## 1.0.1 - 2026-12-16
+
+### Security
+
+- JSON to CSV now guards against spreadsheet formula injection, on by default with a visible *Protect against spreadsheet formulas* option. Text cells (header names included) starting with `=`, `+`, `-`, `@`, a tab or a carriage return get a leading `'`. JSON numbers and strings that are just a plain number, such as `-5`, are left alone. The output panel says how many cells were changed. `stringifyCsv` and `jsonToCsv` take a `formulaGuard` option (default `true`).
+
 ## 1.0.0 - 2026-12-16
 
 First public release.
