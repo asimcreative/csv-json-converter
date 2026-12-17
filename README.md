@@ -4,7 +4,7 @@ Convert CSV to JSON and JSON to CSV right in your browser, with a hand-written R
 
 **Live demo: [asimcreative.github.io/csv-json-converter](https://asimcreative.github.io/csv-json-converter/)**
 
-![MIT License](https://img.shields.io/badge/license-MIT-00a67d) ![No dependencies](https://img.shields.io/badge/dependencies-0-00a67d) ![Works offline](https://img.shields.io/badge/works-offline-00a67d)
+[![CI](https://github.com/asimcreative/csv-json-converter/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/csv-json-converter/actions/workflows/ci.yml) ![MIT License](https://img.shields.io/badge/license-MIT-00a67d) ![No dependencies](https://img.shields.io/badge/dependencies-0-00a67d) ![Works offline](https://img.shields.io/badge/works-offline-00a67d)
 
 ![Screenshot of the converter with a CSV file on the left, JSON on the right and a table preview below](assets/og-image.png)
 
