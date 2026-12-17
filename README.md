@@ -1,12 +1,12 @@
-# CSV ⇄ JSON Converter
+# CSV to JSON Converter: free online CSV to JSON and JSON to CSV converter
 
-Convert CSV to JSON and JSON to CSV right in your browser, with a hand-written RFC 4180 parser that gets quotes, line breaks inside cells, semicolon files and leading-zero phone numbers right. Nothing is uploaded.
+CSV to JSON Converter is a free, open-source online tool for developers, analysts and store owners that converts CSV to JSON and JSON to CSV in the browser, with a hand-written RFC 4180 parser that gets quotes, line breaks inside cells, semicolon files and leading-zero phone numbers right. It is built by [Muhammad Asim Saleem](https://www.asimsaleem.dev), and nothing you convert is uploaded.
 
-**Live demo: [asimcreative.github.io/csv-json-converter](https://asimcreative.github.io/csv-json-converter/)**
+**Live tool: [asimcreative.github.io/csv-json-converter](https://asimcreative.github.io/csv-json-converter/)** · **Run locally:** `git clone https://github.com/asimcreative/csv-json-converter.git && cd csv-json-converter && npx serve .`
 
 [![CI](https://github.com/asimcreative/csv-json-converter/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/csv-json-converter/actions/workflows/ci.yml) ![MIT License](https://img.shields.io/badge/license-MIT-00a67d) ![No dependencies](https://img.shields.io/badge/dependencies-0-00a67d) ![Works offline](https://img.shields.io/badge/works-offline-00a67d)
 
-![Screenshot of the converter with a CSV file on the left, JSON on the right and a table preview below](assets/og-image.png)
+![CSV to JSON Converter: a CSV file with quoted cells on the left and the converted JSON on the right](docs/screenshot.png)
 
 ## Why another converter?
 
@@ -26,6 +26,32 @@ Most online converters either upload your file to a server or split lines on com
 - **Protection against spreadsheet formulas (on by default)**: text cells, header names included, that start with `=`, `+`, `-`, `@`, a tab or a carriage return get a single quote (`'`) in front, so Excel, LibreOffice and Google Sheets read them as text instead of running them as formulas (CSV injection). Only text is guarded: a JSON number such as `-5` is written as `-5`, and so is a string that is just a plain number (`"-5"`, `"+923001234567"`), because a plain number cannot run anything. A string such as `"-5+5"` or `"=SUM(A1:A3)"` is guarded. The quote becomes part of the cell, so untick *Protect against spreadsheet formulas* when the CSV is for a program rather than a spreadsheet.
 - **Private and offline**: plain HTML, CSS and JavaScript modules. No build step, no CDNs, no analytics, no cookies. Nothing leaves your browser.
 - **Accessible**: keyboard friendly, screen reader announcements for results, visible focus, reduced-motion support, dark and light themes, works down to 360 px wide.
+
+## FAQ
+
+### Is this CSV to JSON converter free?
+
+Yes. It is free and open source under the MIT License, with no sign-up and no ads.
+
+### Is my file uploaded to a server?
+
+No. The page is static files and the conversion runs in JavaScript in your browser tab. There is no server, no analytics and no cookies, and it keeps working offline once loaded.
+
+### Does it handle commas and line breaks inside cells?
+
+Yes. The parser follows RFC 4180, so quoted fields with commas, doubled quotes and line breaks are read correctly, and broken input such as an unclosed quote is reported with its line number.
+
+### Will phone numbers with a leading zero be kept?
+
+Yes. Values such as `03001234567`, `00501` or `+923001234567` and IDs too long for a JavaScript number stay strings even with type inference on, so they are never turned into numbers.
+
+### Can it convert nested JSON to CSV?
+
+Yes. Nested objects and arrays are flattened to dot keys such as `address.city` and `tags.0`, and *Nest dot-key columns* turns those columns back into nested JSON.
+
+### Will Excel open the CSV correctly?
+
+Tick *Add BOM for Excel* before downloading so Excel reads UTF-8 text (including Urdu and Arabic) correctly, and use the semicolon delimiter if your Excel uses a comma as the decimal separator.
 
 ## Run locally
 
@@ -54,6 +80,7 @@ csv-json-converter/
 ├── index.html            Page markup, SEO tags and how-to guide
 ├── css/style.css         All styles, dark and light themes
 ├── assets/               Favicon and social preview image
+├── docs/screenshot.png   Screenshot used in this README
 ├── js/
 │   ├── main.js           Wires the page together
 │   ├── lib/              Pure logic, tested in Node

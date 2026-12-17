@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CSV to JSON Converter (and JSON to CSV), free, private and offline</title>
-  <meta name="description" content="Convert CSV to JSON and JSON to CSV in your browser. Handles quotes and line breaks in fields, detects comma, semicolon, tab and pipe delimiters, infers types, flattens nested JSON and previews the table. Nothing is uploaded.">
+  <title>CSV to JSON Converter and JSON to CSV, Free and Private</title>
+  <meta name="description" content="Free online CSV to JSON and JSON to CSV converter. Handles quoted fields and line breaks, detects delimiters and flattens nested JSON. Nothing is uploaded.">
   <meta name="author" content="Muhammad Asim Saleem">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#030807" media="(prefers-color-scheme: dark)">
@@ -14,7 +14,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="CSV JSON Converter">
-  <meta property="og:title" content="CSV to JSON Converter (and JSON to CSV), free, private and offline">
+  <meta property="og:title" content="CSV to JSON Converter and JSON to CSV, Free and Private">
   <meta property="og:description" content="Convert CSV and JSON in your browser with an RFC 4180 parser, delimiter detection, type inference and nested JSON support. Nothing is uploaded.">
   <meta property="og:url" content="https://asimcreative.github.io/csv-json-converter/">
   <meta property="og:image" content="https://asimcreative.github.io/csv-json-converter/assets/og-image.png">
@@ -26,19 +26,77 @@
   <meta name="twitter:description" content="RFC 4180 parser, delimiter detection, type inference and nested JSON. Runs entirely in your browser.">
   <meta name="twitter:image" content="https://asimcreative.github.io/csv-json-converter/assets/og-image.png">
   <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "CSV JSON Converter",
-      "url": "https://asimcreative.github.io/csv-json-converter/",
-      "description": "Convert CSV to JSON and JSON to CSV in your browser. Nothing is uploaded.",
-      "applicationCategory": "DeveloperApplication",
-      "operatingSystem": "Any",
-      "browserRequirements": "Requires JavaScript",
-      "isAccessibleForFree": true,
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "author": { "@type": "Person", "name": "Muhammad Asim Saleem", "url": "https://www.asimsaleem.dev" }
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CSV to JSON Converter",
+    "alternateName": "CSV JSON Converter",
+    "url": "https://asimcreative.github.io/csv-json-converter/",
+    "description": "Free online CSV to JSON and JSON to CSV converter with an RFC 4180 parser, delimiter detection, optional type inference, nested JSON flattening and a table preview. Runs entirely in the browser; nothing is uploaded.",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Any (web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": 0, "priceCurrency": "USD" },
+    "image": "https://asimcreative.github.io/csv-json-converter/assets/og-image.png",
+    "screenshot": "https://asimcreative.github.io/csv-json-converter/docs/screenshot.png",
+    "codeRepository": "https://github.com/asimcreative/csv-json-converter",
+    "license": "https://opensource.org/licenses/MIT",
+    "author": {
+      "@type": "Person",
+      "name": "Muhammad Asim Saleem",
+      "url": "https://www.asimsaleem.dev",
+      "sameAs": ["https://github.com/asimcreative", "https://www.linkedin.com/in/asimcreative"]
     }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is this converter free, and is my data uploaded?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It is free and open source, and nothing is uploaded. The page is static files and the conversion runs in JavaScript in this tab. There are no servers, no analytics and no tracking. Once loaded, it even works with your connection turned off."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which CSV rules does the parser follow?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "RFC 4180: fields with commas, quotes or line breaks are wrapped in double quotes, and a quote inside a field is written as two quotes (\"\"). CRLF, LF and CR line endings and a leading byte order mark are all accepted. Broken input, such as a quote that is never closed, is reported with its line number instead of failing silently."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What JSON can I convert to CSV?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "An array of objects works best and becomes one row per object, with a column for every key found. A single object, an array of arrays, an array of plain values and newline-delimited JSON (one object per line) are accepted too."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why do some rows have empty cells?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "CSV needs the same columns on every row, so a key that only some objects have leaves an empty cell elsewhere. When converting back, turn on Empty cells as null if you prefer null to empty strings."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Will Excel open the CSV correctly?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Tick Add BOM for Excel before downloading. The byte order mark tells Excel the file is UTF-8, so Urdu, Arabic and accented text show up correctly. Use the semicolon delimiter if your Excel uses a comma as the decimal separator. Protect against spreadsheet formulas is on by default. Text cells starting with =, +, -, @, a tab or a carriage return get a ' in front, so a spreadsheet shows them as text instead of running them as a formula. JSON numbers and text that is just a number, such as -5, are left alone. Untick it if the file is not going into a spreadsheet and you need the text exactly as it was."
+        }
+      }
+    ]
+  }
   </script>
   <link rel="stylesheet" href="css/style.css">
   <script>
@@ -107,11 +165,8 @@
   <main id="main">
     <section class="hero wrap" aria-labelledby="hero-title">
       <p class="eyebrow"><span class="dot" aria-hidden="true"></span> CSV &#8644; JSON Converter</p>
-      <h1 id="hero-title">Convert CSV and JSON <span class="accent">without uploading a byte</span></h1>
-      <p class="lede">
-        Paste or drop a file to turn CSV into JSON or JSON into CSV. Quoted fields, line breaks inside cells,
-        semicolon and tab files, nested objects and phone numbers with leading zeros are all handled correctly.
-      </p>
+      <h1 id="hero-title">CSV to JSON Converter <span class="accent">and JSON to CSV</span></h1>
+      <p class="lede">A free online converter that turns CSV into JSON and JSON into CSV right in your browser, without uploading your file. Quoted fields, line breaks inside cells, semicolon and tab files, nested objects and phone numbers with leading zeros are all handled correctly.</p>
       <ul class="chips" aria-label="Highlights">
         <li><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> Nothing leaves your browser</li>
         <li><svg class="icon" aria-hidden="true"><use href="#i-wifi-off"/></svg> Works offline</li>
@@ -249,8 +304,10 @@
               <li><strong>Add your data.</strong> Paste it, press <em>Open file</em>, or drop a file on the input box. Excel exports in UTF-8, UTF-16 and Windows-1252 are read correctly.</li>
               <li><strong>Check and save.</strong> Look over the table preview and any problems listed, then press <em>Copy</em> or <em>Download</em>. <em>Use as input</em> sends the result the other way.</li>
             </ol>
+          </div>
 
-            <h3 class="howto-sub">Options explained</h3>
+          <div>
+            <h3>Options explained</h3>
             <ol class="steps">
               <li><strong>Delimiter.</strong> Auto-detect picks comma, semicolon, tab or pipe by checking which one splits the rows evenly, ignoring delimiters inside quotes.</li>
               <li><strong>Detect numbers, booleans and null.</strong> Turns <code>42</code> into a number and <code>true</code> into a boolean, but keeps <code>03001234567</code>, <code>+92...</code> and very long IDs as text so nothing is mangled.</li>
@@ -258,29 +315,37 @@
             </ol>
           </div>
 
-          <div class="faq">
-            <h3>Questions</h3>
-            <details>
-              <summary>Is my data uploaded anywhere?</summary>
-              <p>No. The page is static files and the conversion runs in JavaScript in this tab. There are no servers, no analytics and no tracking. Once loaded, it even works with your connection turned off.</p>
-            </details>
-            <details>
-              <summary>Which CSV rules does the parser follow?</summary>
-              <p>RFC 4180: fields with commas, quotes or line breaks are wrapped in double quotes, and a quote inside a field is written as two quotes (<code>""</code>). CRLF, LF and CR line endings and a leading byte order mark are all accepted. Broken input, such as a quote that is never closed, is reported with its line number instead of failing silently.</p>
-            </details>
-            <details>
-              <summary>What JSON can I convert to CSV?</summary>
-              <p>An array of objects works best and becomes one row per object, with a column for every key found. A single object, an array of arrays, an array of plain values and newline-delimited JSON (one object per line) are accepted too.</p>
-            </details>
-            <details>
-              <summary>Why do some rows have empty cells?</summary>
-              <p>CSV needs the same columns on every row, so a key that only some objects have leaves an empty cell elsewhere. When converting back, turn on <em>Empty cells as null</em> if you prefer <code>null</code> to empty strings.</p>
-            </details>
-            <details>
-              <summary>Will Excel open the CSV correctly?</summary>
-              <p>Tick <em>Add BOM for Excel</em> before downloading. The byte order mark tells Excel the file is UTF-8, so Urdu, Arabic and accented text show up correctly. Use the semicolon delimiter if your Excel uses a comma as the decimal separator.</p>
-              <p><em>Protect against spreadsheet formulas</em> is on by default. Text cells starting with <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, a tab or a carriage return get a <code>'</code> in front, so a spreadsheet shows them as text instead of running them as a formula. JSON numbers and text that is just a number, such as <code>-5</code>, are left alone. Untick it if the file is not going into a spreadsheet and you need the text exactly as it was.</p>
-            </details>
+          <div class="about">
+            <h3>About this converter</h3>
+            <p>CSV to JSON Converter is a free, open-source tool by <a href="https://www.asimsaleem.dev">Muhammad Asim Saleem</a> for developers, analysts and store owners who move data between spreadsheets and code. It uses a hand-written RFC 4180 parser with unit tests, so customer lists, order exports and spreadsheets come out the way they went in.</p>
+            <p>The page is plain HTML, CSS and JavaScript with no server, no analytics and no cookies. The <a href="https://github.com/asimcreative/csv-json-converter">source code is on GitHub</a> under the MIT License.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel faq" id="faq" aria-labelledby="faq-title">
+        <h2 id="faq-title">Frequently asked questions</h2>
+        <div class="faq-grid">
+          <div>
+            <h3>Is this converter free, and is my data uploaded?</h3>
+            <p>It is free and open source, and nothing is uploaded. The page is static files and the conversion runs in JavaScript in this tab. There are no servers, no analytics and no tracking. Once loaded, it even works with your connection turned off.</p>
+          </div>
+          <div>
+            <h3>Which CSV rules does the parser follow?</h3>
+            <p>RFC 4180: fields with commas, quotes or line breaks are wrapped in double quotes, and a quote inside a field is written as two quotes (<code>""</code>). CRLF, LF and CR line endings and a leading byte order mark are all accepted. Broken input, such as a quote that is never closed, is reported with its line number instead of failing silently.</p>
+          </div>
+          <div>
+            <h3>What JSON can I convert to CSV?</h3>
+            <p>An array of objects works best and becomes one row per object, with a column for every key found. A single object, an array of arrays, an array of plain values and newline-delimited JSON (one object per line) are accepted too.</p>
+          </div>
+          <div>
+            <h3>Why do some rows have empty cells?</h3>
+            <p>CSV needs the same columns on every row, so a key that only some objects have leaves an empty cell elsewhere. When converting back, turn on <em>Empty cells as null</em> if you prefer <code>null</code> to empty strings.</p>
+          </div>
+          <div>
+            <h3>Will Excel open the CSV correctly?</h3>
+            <p>Tick <em>Add BOM for Excel</em> before downloading. The byte order mark tells Excel the file is UTF-8, so Urdu, Arabic and accented text show up correctly. Use the semicolon delimiter if your Excel uses a comma as the decimal separator.</p>
+            <p><em>Protect against spreadsheet formulas</em> is on by default. Text cells starting with <code>=</code>, <code>+</code>, <code>-</code>, <code>@</code>, a tab or a carriage return get a <code>'</code> in front, so a spreadsheet shows them as text instead of running them as a formula. JSON numbers and text that is just a number, such as <code>-5</code>, are left alone. Untick it if the file is not going into a spreadsheet and you need the text exactly as it was.</p>
           </div>
         </div>
       </div>
