@@ -176,7 +176,7 @@ export function parseJson(text) {
  *
  * @param {unknown} value
  * @param {{ flatten?: boolean, header?: boolean }} [options]
- * @returns {{ headers: string[], rows: unknown[][], tabular: boolean }}
+ * @returns {{ headers: string[], rows: unknown[][], tabular: boolean, collisions: string[] }}
  */
 export function toTable(value, options = {}) {
   const doFlatten = options.flatten ?? true;
@@ -190,12 +190,14 @@ export function toTable(value, options = {}) {
     const headers = useFirst
       ? Array.from({ length: width }, (_, i) => cellText(raw[0][i]))
       : Array.from({ length: width }, (_, i) => `column_${i + 1}`);
-    return { headers, rows: useFirst ? raw.slice(1) : raw, tabular: true };
+    return { headers, rows: useFirst ? raw.slice(1) : raw, tabular: true, collisions: [] };
   }
 
+  /** @type {string[]} */
+  const collisions = [];
   /** @type {Record<string, unknown>[]} */
   const records = items.map((item) => {
-    if (isPlainObject(item)) return doFlatten ? flatten(item) : item;
+    if (isPlainObject(item)) return doFlatten ? flatten(item, { collisions }) : item;
     return { value: item };
   });
 
@@ -214,7 +216,7 @@ export function toTable(value, options = {}) {
 
   const columns = doFlatten ? dropEmptyParents(headers, records) : headers;
   const rows = records.map((record) => columns.map((key) => (Object.hasOwn(record, key) ? record[key] : '')));
-  return { headers: columns, rows, tabular: false };
+  return { headers: columns, rows, tabular: false, collisions };
 }
 
 /**
@@ -257,7 +259,14 @@ export function jsonToCsv(text, options = {}) {
     warnings.push('The JSON is a single value, so it was written as one cell.');
   }
 
-  const { headers, rows } = toTable(value, { flatten: options.flatten, header });
+  const { headers, rows, collisions } = toTable(value, { flatten: options.flatten, header });
+  if (collisions.length > 0) {
+    const shown = collisions.slice(0, 5).map((key) => `"${key}"`).join(', ');
+    const more = collisions.length > 5 ? ` and ${collisions.length - 5} more` : '';
+    warnings.push(
+      `Two different keys flatten to ${shown}${more}, for example "a.b" next to "a": { "b": ... }. Only the last value of each was kept; turn off flattening to keep both.`,
+    );
+  }
   const table = header && headers.length > 0 ? [headers, ...rows] : rows;
   const formulaGuard = options.formulaGuard ?? true;
   const csv = stringifyCsv(table, { delimiter: options.delimiter, newline: options.newline, bom: options.bom, formulaGuard });

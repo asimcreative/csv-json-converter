@@ -19,6 +19,9 @@
 /**
  * @typedef {object} FlattenOptions
  * @property {string} [separator] Default ".".
+ * @property {string[]} [collisions] Collects keys that two different paths
+ *   flatten to, for example a literal "a.b" key next to { a: { b } }. Only
+ *   the last value of such a key is kept.
  */
 
 /**
@@ -47,8 +50,18 @@ function define(target, key, value) {
  */
 export function flatten(value, options = {}) {
   const separator = options.separator ?? '.';
+  const collisions = options.collisions;
   /** @type {Record<string, unknown>} */
   const out = {};
+
+  /**
+   * @param {string} key
+   * @param {unknown} value
+   */
+  const put = (key, value) => {
+    if (collisions && Object.hasOwn(out, key) && !collisions.includes(key)) collisions.push(key);
+    define(out, key, value);
+  };
 
   /**
    * @param {unknown} node
@@ -57,13 +70,13 @@ export function flatten(value, options = {}) {
   const walk = (node, prefix) => {
     const isArray = Array.isArray(node);
     if (!isArray && !isPlainObject(node)) {
-      define(out, prefix, node);
+      put(prefix, node);
       return;
     }
 
     const keys = isArray ? node.map((_, index) => String(index)) : Object.keys(node);
     if (keys.length === 0) {
-      if (prefix !== '') define(out, prefix, isArray ? [] : {});
+      if (prefix !== '') put(prefix, isArray ? [] : {});
       return;
     }
 

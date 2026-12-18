@@ -163,3 +163,16 @@ test('formatJson indents with spaces, tabs or not at all', () => {
   assert.equal(formatJson({ a: 1 }, 2), '{\n  "a": 1\n}');
   assert.equal(formatJson({ a: 1 }, '\t'), '{\n\t"a": 1\n}');
 });
+
+test('jsonToCsv warns when flattening makes two keys collide', () => {
+  const result = jsonToCsv('[{"a.b":1,"a":{"b":2}},{"a.b":3,"a":{"b":4}}]');
+  assert.equal(result.csv, 'a.b\r\n2\r\n4\r\n');
+  const warning = result.warnings.filter((w) => w.includes('flatten to'));
+  assert.equal(warning.length, 1);
+  assert.match(warning[0], /"a\.b"/);
+
+  // With flattening off both keys are kept, so there is nothing to warn about.
+  const kept = jsonToCsv('[{"a.b":1,"a":{"b":2}}]', { flatten: false });
+  assert.equal(kept.csv, 'a.b,a\r\n1,"{""b"":2}"\r\n');
+  assert.deepEqual(kept.warnings, []);
+});

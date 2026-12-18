@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- JSON to CSV no longer drops a value silently when two different keys flatten to the same column (a literal `"a.b"` key next to `"a": { "b": ... }`). The output panel now warns and names the column; turning off flattening keeps both values.
+
 ## 1.0.1 - 2026-12-16
 
 ### Security

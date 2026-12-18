@@ -104,3 +104,13 @@ test('isPlainObject', () => {
   assert.equal(isPlainObject(null), false);
   assert.equal(isPlainObject(new Date()), false);
 });
+
+test('reports keys that two different paths flatten to', () => {
+  const collisions = [];
+  assert.deepEqual(flatten({ 'a.b': 1, a: { b: 2 }, c: 3 }, { collisions }), { 'a.b': 2, c: 3 });
+  assert.deepEqual(collisions, ['a.b']);
+
+  const none = [];
+  flatten(nested, { collisions: none });
+  assert.deepEqual(none, []);
+});
