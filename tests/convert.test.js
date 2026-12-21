@@ -149,6 +149,21 @@ test('invalid JSON throws a SyntaxError', () => {
   assert.throws(() => parseJson('{"a":1}\nnot json'), SyntaxError);
 });
 
+test('whole numbers too long for a double keep every digit', () => {
+  const json = '[{"id":12345678901234567890,"n":-9007199254740993,"safe":9007199254740991,"text":"\\"id\\": 12345678901234567890","f":0.1234567890123456789}]';
+  assert.deepEqual(parseJson(json).value, [
+    {
+      id: '12345678901234567890',
+      n: '-9007199254740993',
+      safe: 9007199254740991,
+      text: '"id": 12345678901234567890',
+      f: 0.12345678901234568,
+    },
+  ]);
+  assert.equal(jsonToCsv('[{"id":12345678901234567890}]').csv, 'id\r\n12345678901234567890\r\n');
+  assert.equal(jsonToCsv('{"id":12345678901234567890}\n{"id":1}').csv, 'id\r\n12345678901234567890\r\n1\r\n');
+});
+
 test('parseJson ignores a BOM', () => {
   assert.deepEqual(parseJson('﻿[1]').value, [1]);
 });
