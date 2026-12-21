@@ -51,6 +51,9 @@ export function uniqueHeaders(names) {
  * @property {string[]} warnings
  */
 
+/** A first line such as "sep=;", which tells Excel the delimiter and is not data. */
+const SEP_LINE = /^\uFEFF?sep=([^"\r\n])(?:\r\n|\r|\n)/i;
+
 /**
  * @param {string} text
  * @param {CsvToJsonOptions} [options]
@@ -59,12 +62,16 @@ export function uniqueHeaders(names) {
 export function csvToJson(text, options = {}) {
   const header = options.header ?? true;
   const requested = options.delimiter ?? 'auto';
-  const delimiter = requested === 'auto' ? detectDelimiter(text) : requested;
+  const hint = SEP_LINE.exec(text);
+  const source = hint ? text.slice(hint[0].length) : text;
+  const delimiter = requested === 'auto' ? (hint?.[1] ?? detectDelimiter(source)) : requested;
   const convert = options.inferTypes
     ? (/** @type {string} */ cell) => inferValue(cell, { emptyAsNull: options.emptyAsNull })
     : (/** @type {string} */ cell) => cell;
 
-  const { rows: parsed, errors } = parseCsv(text, { delimiter });
+  const { rows: parsed, errors } = parseCsv(source, { delimiter });
+  // Reported line numbers count from the top of the file, "sep=" line included.
+  if (hint) for (const error of errors) error.line += 1;
   /** @type {string[]} */
   const warnings = [];
 

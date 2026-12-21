@@ -15,7 +15,7 @@ Most online converters either upload your file to a server or split lines on com
 ## Features
 
 - **RFC 4180 parser, written from scratch and tested**: quoted fields, doubled quotes (`""`), delimiters and line breaks inside cells, CRLF / LF / CR line endings, UTF-8 byte order mark. Broken input (an unclosed quote, text after a closing quote) is reported with its line number instead of failing silently.
-- **Delimiter auto-detect** for comma, semicolon, tab and pipe, ignoring delimiters inside quotes. You can also pick one by hand.
+- **Delimiter auto-detect** for comma, semicolon, tab and pipe, ignoring delimiters inside quotes. A first line such as `sep=;` (an instruction for Excel) is obeyed and left out of the data. You can also pick one by hand.
 - **Header toggle**: turn the first row into object keys, or get arrays of arrays. Blank and repeated column names are renamed so no column is lost.
 - **Type inference (optional)**: `42` becomes a number, `true` / `FALSE` a boolean, `null` becomes `null`. Leading-zero values such as `03001234567` or `00501`, numbers with a `+` sign and IDs too long for a JavaScript number stay strings, so phone numbers, postcodes and account numbers are never mangled. Empty cells can become `null` too.
 - **Nested JSON**: flatten objects and arrays to dot keys (`address.city`, `tags.0`) for CSV, and unflatten dot-key columns back into nested objects and arrays.

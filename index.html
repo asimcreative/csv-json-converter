@@ -309,7 +309,7 @@
           <div>
             <h3>Options explained</h3>
             <ol class="steps">
-              <li><strong>Delimiter.</strong> Auto-detect picks comma, semicolon, tab or pipe by checking which one splits the rows evenly, ignoring delimiters inside quotes.</li>
+              <li><strong>Delimiter.</strong> Auto-detect picks comma, semicolon, tab or pipe by checking which one splits the rows evenly, ignoring delimiters inside quotes. A first line such as <code>sep=;</code> (an instruction for Excel) is obeyed and left out of the data.</li>
               <li><strong>Detect numbers, booleans and null.</strong> Turns <code>42</code> into a number and <code>true</code> into a boolean, but keeps <code>03001234567</code>, <code>+92...</code> and very long IDs as text so nothing is mangled.</li>
               <li><strong>Nest dot-key columns.</strong> Columns such as <code>address.city</code> and <code>tags.0</code> become nested objects and arrays. In the other direction, <em>Flatten nested objects</em> does the reverse.</li>
             </ol>

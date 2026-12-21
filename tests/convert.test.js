@@ -12,6 +12,17 @@ test('CSV with a header becomes an array of objects with string values', () => {
   assert.deepEqual(result.warnings, []);
 });
 
+test('an Excel "sep=" first line sets the delimiter and is not data', () => {
+  const result = csvToJson('\uFEFFsep=;\r\nitem;price\r\nTea;2,5\r\nRice;"3');
+  assert.equal(result.delimiter, ';');
+  assert.deepEqual(result.data, [{ item: 'Tea', price: '2,5' }, { item: 'Rice', price: '3' }]);
+  assert.equal(result.errors[0].line, 4);
+  // A delimiter picked by hand wins, but the line is still dropped.
+  assert.deepEqual(csvToJson('sep=;\na,b\n1,2', { delimiter: ',' }).data, [{ a: '1', b: '2' }]);
+  // Ordinary headers that only start with "sep" are data.
+  assert.deepEqual(csvToJson('sep=x,b\n1,2').headers, ['sep=x', 'b']);
+});
+
 test('type inference converts values but keeps phone numbers as strings', () => {
   const csv = 'name,phone,age,member,score,notes\nAyesha,03001234567,29,TRUE,,null';
   const { data } = csvToJson(csv, { inferTypes: true });
