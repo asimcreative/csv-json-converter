@@ -1,6 +1,6 @@
 {
   "name": "csv-json-converter",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Convert CSV to JSON and JSON to CSV in your browser. RFC 4180 parser, delimiter auto-detect, type inference, nested JSON flatten and unflatten, table preview. Nothing is uploaded.",
   "type": "module",
   "private": true,
