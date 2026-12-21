@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format is based on 
 ### Fixed
 
 - JSON to CSV no longer drops a value silently when two different keys flatten to the same column (a literal `"a.b"` key next to `"a": { "b": ... }`). The output panel now warns and names the column; turning off flattening keeps both values.
+- JSON to CSV rounded whole numbers with more than about 16 digits, such as 64-bit database IDs: `12345678901234567890` was written as `12345678901234567000`. Every digit is now kept. In `parseJson()` such numbers come back as strings.
 
 ## 1.0.1 - 2026-12-16
 

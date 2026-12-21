@@ -126,8 +126,34 @@ export function csvToJson(text, options = {}) {
  */
 
 /**
+ * Puts quotes around whole numbers that a double cannot hold, such as 64-bit
+ * database IDs, so JSON.parse keeps every digit instead of rounding them.
+ * Expects valid JSON: a backslash or a quote then only occurs in strings.
+ *
+ * @param {string} source
+ */
+function quoteBigIntegers(source) {
+  let inString = false;
+  return source.replace(/\\.|"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g, (token) => {
+    if (token === '"') inString = !inString;
+    if (inString || !/^-?\d{16,}$/.test(token)) return token;
+    return String(Number(token)) === token ? token : `"${token}"`;
+  });
+}
+
+/**
+ * @param {string} source
+ * @returns {unknown}
+ */
+function parseValue(source) {
+  const value = JSON.parse(source);
+  return /\d{16}/.test(source) ? JSON.parse(quoteBigIntegers(source)) : value;
+}
+
+/**
  * Parses JSON, falling back to newline-delimited JSON (one value per line).
  * Throws a SyntaxError with the original JSON message when neither works.
+ * Whole numbers too long for a JavaScript number come back as strings.
  *
  * @param {string} text
  * @returns {JsonParseResult}
@@ -135,12 +161,12 @@ export function csvToJson(text, options = {}) {
 export function parseJson(text) {
   const source = String(text ?? '').replace(/^﻿/, '');
   try {
-    return { value: JSON.parse(source), format: 'json' };
+    return { value: parseValue(source), format: 'json' };
   } catch (error) {
     const lines = source.split(/\r\n|\n|\r/).filter((line) => line.trim() !== '');
     if (lines.length > 1) {
       try {
-        return { value: lines.map((line) => JSON.parse(line)), format: 'ndjson' };
+        return { value: lines.map(parseValue), format: 'ndjson' };
       } catch {
         // Report the error from the whole-document attempt below.
       }
