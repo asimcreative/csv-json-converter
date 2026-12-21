@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format is based on 
 
 ## Unreleased
 
+### Added
+
+- A first line such as `sep=;`, which some programs write to tell Excel the delimiter, is now read as that instruction. Before, it became the header row and the real column names became data.
+
 ### Fixed
 
 - JSON to CSV no longer drops a value silently when two different keys flatten to the same column (a literal `"a.b"` key next to `"a": { "b": ... }`). The output panel now warns and names the column; turning off flattening keeps both values.
