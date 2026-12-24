@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- `stringifyCsv` and `jsonToCsv` now throw a `TypeError` for a delimiter that is empty, longer than one character, a quote or a line break, as `parseCsv` already did. Before, they wrote a file that could not be read back. The page only offers valid delimiters, so it is not affected.
+
 ## 1.1.0 - 2026-12-21
 
 ### Added

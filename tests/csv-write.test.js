@@ -7,6 +7,13 @@ test('writes plain rows with CRLF line endings', () => {
   assert.equal(stringifyCsv([['a', 'b'], [1, 2]]), 'a,b\r\n1,2\r\n');
 });
 
+test('rejects delimiters that the parser could not read back', () => {
+  for (const delimiter of ['', ',,', '"', '\n', '\r']) {
+    assert.throws(() => stringifyCsv([['a', 'b']], { delimiter }), TypeError, JSON.stringify(delimiter));
+  }
+  assert.equal(stringifyCsv([['a', 'b']], { delimiter: '\t' }), 'a\tb\r\n');
+});
+
 test('can use LF line endings', () => {
   assert.equal(stringifyCsv([['a'], ['b']], { newline: '\n' }), 'a\nb\n');
 });
