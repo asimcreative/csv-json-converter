@@ -93,6 +93,14 @@ export function stringifyCsv(rows, options = {}) {
   const quoteAll = options.quoteAll ?? false;
   const guard = options.formulaGuard ?? true;
 
+  // Same rule as parseCsv, so a file this writes can always be read back.
+  if (typeof delimiter !== 'string' || delimiter.length !== 1) {
+    throw new TypeError('The delimiter must be a single character.');
+  }
+  if (delimiter === '"' || delimiter === '\n' || delimiter === '\r') {
+    throw new TypeError('The delimiter cannot be a quote or a line break.');
+  }
+
   const body = rows
     .map((row) => {
       // A record that is one empty field would read back as a blank line.
