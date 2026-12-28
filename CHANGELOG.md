@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on 
 
 ### Fixed
 
+- File sizes just under 1 MB, such as 1,048,575 bytes, showed as `1024.0 KB`. They now show as `1.00 MB`.
 - `stringifyCsv` and `jsonToCsv` now throw a `TypeError` for a delimiter that is empty, longer than one character, a quote or a line break, as `parseCsv` already did. Before, they wrote a file that could not be read back. The page only offers valid delimiters, so it is not affected.
 
 ## 1.1.0 - 2026-12-21

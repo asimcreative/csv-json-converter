@@ -36,6 +36,8 @@ test('formats byte sizes', () => {
   assert.equal(formatBytes(512), '512 B');
   assert.equal(formatBytes(2048), '2.0 KB');
   assert.equal(formatBytes(5 * 1024 * 1024), '5.00 MB');
+  assert.equal(formatBytes(1024 * 1024 - 1), '1.00 MB');
+  assert.equal(formatBytes(1024 * 1024 - 52), '1023.9 KB');
 });
 
 test('decodes UTF-8 with and without a BOM', () => {
