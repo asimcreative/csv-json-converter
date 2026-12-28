@@ -54,7 +54,8 @@ export function outputFileName(inputName, mode) {
  */
 export function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  // Just under 1 MB rounds to 1024.0 KB: show it as 1.00 MB instead.
+  if (bytes < 1024 * 1024 && (bytes / 1024).toFixed(1) !== '1024.0') return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
 
